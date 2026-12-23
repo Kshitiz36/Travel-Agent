@@ -104,8 +104,10 @@ docker build -t travel-planner-agent .
 Run the container (passing your `.env` file at runtime so your API key is never baked into the image):
 
 ```powershell
+
 docker run --rm -p 8000:8000 --env-file .env travel-planner-agent
 ```
 
+-- KSHITIZ ANAND -  [anandkshitiz12179@gmail.com](mailto:anandkshitiz12179@gmail.com)
 Then open `http://127.0.0.1:8000` (UI) or `http://127.0.0.1:8000/docs` (API docs).
 
