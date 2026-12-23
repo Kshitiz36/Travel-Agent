@@ -2,7 +2,7 @@
 
 A FastAPI + LangGraph travel planning agent powered by Google Gemini, complete with a built-in web UI served directly by FastAPI and live step-by-step streaming progress.
 
-[LIVE DEMO LINK :] (**travel-agent-ka-fye9efecgfbwbta2.indiasouthcentral-01.azurewebsites.net**)
+[LIVE DEMO LINK :](**travel-agent-ka-fye9efecgfbwbta2.indiasouthcentral-01.azurewebsites.net**)
 
 ## Pipeline Flow
 
