@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Planner Agent</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-decor" aria-hidden="true">
+      <svg class="hero-rings" viewBox="0 0 600 400" fill="none">
+        <circle cx="480" cy="120" r="190" stroke="rgba(254, 240, 138, 0.16)" stroke-width="1.5" stroke-dasharray="6 8"/>
+        <circle cx="480" cy="120" r="130" stroke="rgba(254, 240, 138, 0.22)" stroke-width="1.5"/>
+        <path d="M-20 310 Q 190 90 420 155 T 640 40" stroke="rgba(250, 204, 21, 0.35)" stroke-width="2" stroke-dasharray="8 8"/>
+        <circle cx="420" cy="155" r="5" fill="#facc15"/>
+        <circle cx="195" cy="178" r="4" fill="#fef08a"/>
+      </svg>
+    </div>
+
+    <div class="hero-inner">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.8 1.6 6.2 3.1L6 15l-2.8-.6-.9.9 3.6 1.9 1.9 3.6.9-.9-.6-2.8 3.4-3.1 3.1 6.2 1.6-.8c.5-.2.8-.6.7-1.1Z"/>
+            </svg>
+          </div>
+          <span class="brand-name">Travel Planner AI</span>
+        </div>
+
+        <nav class="topbar-meta" aria-label="System status">
+          <span id="statusBadge" class="badge badge-neutral">Checking status...</span>
+          <span id="searchBadge" class="badge badge-neutral" hidden>Search</span>
+          <span id="emailBadge" class="badge badge-neutral" hidden>Email</span>
+          <span id="modelLabel" class="model-pill" hidden></span>
+          <a href="/docs" target="_blank" rel="noopener" class="ghost-link">API docs ↗</a>
+        </nav>
+      </header>
+
+      <div class="hero-copy">
+        <span class="hero-eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/>
+          </svg>
+          7-Agent LangGraph Concierge · Live Search &amp; Email
+        </span>
+        <h1>Design your dream trip in <span>one click</span></h1>
+        <p class="hero-subtitle">From budget breakdown and round-trip transport to safe hotels, hidden gems, and an emailed travel dossier — tailored for your exact crew.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <div id="apiWarning" class="alert alert-warning" hidden>
+        <strong>API key missing:</strong> Set <code>GEMINI_API_KEY</code> (or <code>GOOGLE_API_KEY</code>) in your <code>.env</code> file and restart the server before generating a trip plan.
+      </div>
+      <div id="searchHint" class="alert alert-warning" hidden>
+        <strong>Real-time search is off:</strong> Add <code>SERPER_API_KEY=your_key</code> to your <code>.env</code> file (from <a href="https://serper.dev" target="_blank" rel="noopener">serper.dev</a>) and restart to enable live Google search for transport, hotels, and sightseeing.
+      </div>
+      <div id="emailHint" class="alert alert-warning" hidden>
+        <strong>Email delivery is off:</strong> Add <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, and <code>SMTP_PASSWORD</code> (use an App Password for Gmail) to your <code>.env</code> file and restart so itineraries can be emailed automatically.
+      </div>
+
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="form-heading">Plan your trip</h2>
+            <p class="hint">Customize every detail below to generate your personalized trip plan.</p>
+          </div>
+        </div>
+
+        <form id="tripForm" novalidate>
+          <div class="form-section">
+            <div class="section-label">Route &amp; schedule</div>
+            <div class="form-grid grid-4">
+              <label class="field">
+                <span>Origin city</span>
+                <input type="text" id="tripFrom" name="Trip_from" required placeholder="e.g. Hyderabad">
+              </label>
+              <label class="field">
+                <span>Destination</span>
+                <input type="text" id="tripTo" name="Trip_To" required placeholder="e.g. Bali">
+              </label>
+              <label class="field">
+                <span>Trip type</span>
+                <select id="tripType" name="Type_of_trip">
+                  <option value="Family trip">Family trip</option>
+                  <option value="Couple getaway">Couple getaway</option>
+                  <option value="Solo adventure">Solo adventure</option>
+                  <option value="Friends trip">Friends trip</option>
+                  <option value="Weekend getaway">Weekend getaway</option>
+                  <option value="Business + leisure">Business + leisure</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Start date</span>
+                <input type="date" id="startDate" required>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-label">Budget &amp; travelers</div>
+            <div class="form-grid grid-4">
+              <label class="field">
+                <span>Duration (days)</span>
+                <input type="number" id="durationDays" name="Duration_days" min="1" max="60" value="10" required>
+              </label>
+              <label class="field">
+                <span>Total budget (INR)</span>
+                <input type="number" id="budget" name="budget" min="5000" max="50000000" step="1000" value="250000" required>
+              </label>
+              <label class="field">
+                <span>Adults</span>
+                <input type="number" id="adults" name="Adult" min="1" max="20" value="2" required>
+              </label>
+              <label class="field">
+                <span>Children</span>
+                <input type="number" id="children" name="children" min="0" max="20" value="1" required>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-label">Preferences &amp; care</div>
+            <div class="form-grid grid-prefs">
+              <fieldset class="field fieldset">
+                <legend>Comfort level</legend>
+                <div class="segmented" role="radiogroup" aria-label="Comfort level">
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-comfort="budget-friendly / economical">Budget</button>
+                  <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-comfort="normal / moderate">Moderate</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-comfort="comfort / luxury">Luxury</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="field fieldset">
+                <legend>Guide needed</legend>
+                <div class="segmented" role="radiogroup" aria-label="Guide needed">
+                  <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-guide="yes">Yes</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-guide="no">No</button>
+                </div>
+              </fieldset>
+
+              <label class="field">
+                <span>Allergies or medical notes</span>
+                <input type="text" id="medical" name="Allergy_or_Medical_condition" placeholder="No, or describe any needs">
+              </label>
+            </div>
+          </div>
+
+          <div class="email-strip">
+            <div class="email-strip-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+            <label class="field email-field">
+              <span>Where should we email your itinerary?</span>
+              <input type="email" id="userEmail" name="email" required placeholder="you@example.com" autocomplete="email">
+            </label>
+            <button type="submit" id="submitBtn" class="btn-primary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+              <span class="btn-label">Generate trip plan</span>
+            </button>
+          </div>
+          <p id="formError" class="inline-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section id="progressCard" class="card progress-card" hidden aria-live="polite">
+        <div class="progress-header">
+          <div class="progress-title-row">
+            <span id="progressSpinner" class="spinner" aria-hidden="true"></span>
+            <h2 id="progressTitle">Planning your trip...</h2>
+          </div>
+          <span id="progressCount" class="count-pill">0 / 7 steps</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <ol id="stepList" class="step-list"></ol>
+      </section>
+
+      <section id="errorCard" class="alert alert-error" hidden role="alert">
+        <strong>Could not generate trip plan:</strong>
+        <span id="errorDetail"></span>
+      </section>
+
+      <section id="resultsSection" hidden>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Route</span>
+            <strong id="kpiRoute" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Duration</span>
+            <strong id="kpiDuration" class="kpi-value">—</strong>
+            <span id="kpiDate" class="kpi-sub"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Travelers</span>
+            <strong id="kpiTravelers" class="kpi-value">—</strong>
+            <span id="kpiBreakdown" class="kpi-sub"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Budget</span>
+            <strong id="kpiBudget" class="kpi-value">—</strong>
+          </div>
+        </div>
+
+        <div id="emailStatusBanner" class="alert" hidden></div>
+
+        <div class="results-toolbar">
+          <div class="toolbar-actions">
+            <button type="button" id="downloadBtn" class="btn-secondary">Download itinerary (.md)</button>
+            <button type="button" id="emailBtn" class="btn-secondary">Resend email</button>
+            <button type="button" id="copyBtn" class="btn-secondary">Copy Markdown</button>
+            <button type="button" id="toggleRawBtn" class="btn-secondary">View raw</button>
+            <button type="button" id="clearBtn" class="btn-ghost">Clear</button>
+          </div>
+          <span id="resultMeta" class="hint"></span>
+        </div>
+
+        <div class="card results-card">
+          <div class="tabs" role="tablist" aria-label="Trip plan sections">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="summary">Summary</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="planning">Plan &amp; budget</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ticket_booking">Transport</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="room_booking">Hotels</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="spots">Spots &amp; food</button>
+          </div>
+
+          <div id="tabContentRendered" class="markdown-body"></div>
+          <pre id="tabContentRaw" class="raw-body" hidden></pre>
+        </div>
+      </section>
+
+      <section id="emptyState" class="card empty-card">
+        <div class="empty-head">
+          <span class="eyebrow-sm">How it works</span>
+          <h3>Seven specialized agents, one seamless itinerary</h3>
+          <p class="hint">Watch live progress as each agent crafts your personalized plan and sends it straight to your inbox.</p>
+        </div>
+        <div class="journey-grid">
+          <div class="journey-step"><span class="j-num">1</span><strong>Profile</strong><span>Group, dates &amp; care notes</span></div>
+          <div class="journey-step"><span class="j-num">2</span><strong>Budget</strong><span>Day plan &amp; cost split</span></div>
+          <div class="journey-step"><span class="j-num">3</span><strong>Transport</strong><span>Flights, trains &amp; transfers</span></div>
+          <div class="journey-step"><span class="j-num">4</span><strong>Hotels</strong><span>Safe, value-matched stays</span></div>
+          <div class="journey-step"><span class="j-num">5</span><strong>Explore</strong><span>Sights, food &amp; markets</span></div>
+          <div class="journey-step"><span class="j-num">6</span><strong>Dossier</strong><span>Polished Markdown plan</span></div>
+          <div class="journey-step"><span class="j-num">7</span><strong>Email</strong><span>HTML + <code>.md</code> copy</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Built with FastAPI, LangGraph, Google Gemini &amp; Serper</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
